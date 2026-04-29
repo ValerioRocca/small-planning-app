@@ -1,0 +1,25 @@
+.board-headers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 4px; }
+.col-hdr { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 5px 8px; border-bottom: 2px solid; border-radius: 6px 6px 0 0; background: var(--bg2); color: var(--text3); }
+.col-hdr.todo { border-color: var(--blue); }
+.col-hdr.inprog { border-color: var(--amber); }
+.col-hdr.done { border-color: var(--green); }
+.col-hdr.canceled { border-color: var(--border2); }
+
+.board-body { display: flex; flex-direction: column; gap: 0; }
+.swimlane { margin-bottom: 8px; border: 0.5px solid var(--border); border-radius: 8px; overflow: hidden; }
+.swimlane-hdr { padding: 6px 10px; font-size: 11px; font-weight: 600; color: #fff; letter-spacing: .02em; }
+.swimlane-grid { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg2); }
+.swim-col { min-height: 60px; padding: 6px; display: flex; flex-direction: column; gap: 4px; border-right: 0.5px solid var(--border); transition: background .1s; }
+.swim-col:last-child { border-right: none; }
+.swim-col.drag-over { background: rgba(155, 138, 255, .07); }
+
+.ticket-card { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 6px; padding: 7px 9px; cursor: pointer; user-select: none; transition: border-color .15s, background .15s; }
+.ticket-card:hover { border-color: var(--border2); background: var(--bg4); }
+.ticket-card.dragging { opacity: .3; }
+.ticket-card.recurrent { border-left: 2px solid var(--purple); }
+
+.t-title { font-size: 12px; font-weight: 500; margin-bottom: 4px; color: var(--text); line-height: 1.3; }
+.t-meta { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+.sp-badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; background: var(--bg4); color: var(--text3); font-family: 'DM Mono', monospace; }
+.epic-pill { font-size: 10px; padding: 2px 7px; border-radius: 10px; color: #fff; white-space: nowrap; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+.recur-badge { font-size: 10px; padding: 1px 6px; border-radius: 10px; background: #1e1a3a; color: var(--purple); }

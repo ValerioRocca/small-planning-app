@@ -1,0 +1,28 @@
+.backlog-layout { display: grid; grid-template-columns: 180px 1fr; gap: 12px; }
+
+.sprint-search-inp { width: 100%; font-size: 12px; padding: 5px 8px; border: 0.5px solid var(--border); border-radius: 6px; background: var(--bg2); color: var(--text); margin-bottom: 6px; font-family: 'DM Sans', sans-serif; }
+.sprint-search-inp:focus { outline: none; border-color: var(--purple); }
+
+.sprint-list { display: flex; flex-direction: column; gap: 2px; max-height: 500px; overflow-y: auto; }
+.sprint-item { padding: 6px 8px; border-radius: 6px; cursor: pointer; border: 0.5px solid transparent; transition: all .1s; }
+.sprint-item:hover { background: var(--bg2); }
+.sprint-item.sel { background: var(--bg2); border-color: var(--border2); }
+.sprint-item-name { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 5px; color: var(--text); font-family: 'DM Mono', monospace; }
+.active-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.sprint-item-meta { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.bl-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 6px; margin-bottom: 4px; cursor: pointer; transition: border-color .15s; }
+.bl-row:hover { border-color: var(--border2); }
+.bl-row.recurrent { border-left: 2px solid var(--purple); }
+.bl-epic-tag { font-size: 10px; padding: 2px 7px; border-radius: 10px; color: #fff; white-space: nowrap; max-width: 80px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.bl-title { flex: 1; font-size: 12px; min-width: 0; color: var(--text); }
+.bl-sp { font-size: 10px; color: var(--text3); min-width: 26px; text-align: center; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+.bl-status { font-size: 10px; padding: 2px 7px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+
+.st-todo { background: #0d2140; color: var(--blue); }
+.st-inprog { background: #2a1d00; color: var(--amber); }
+.st-done { background: #0d2718; color: var(--green); }
+.st-canceled { background: #1e1e1e; color: var(--text3); }
+
+.stat-chip { font-size: 11px; color: var(--text3); background: var(--bg2); padding: 3px 9px; border-radius: 6px; margin-right: 6px; margin-bottom: 6px; display: inline-block; border: 0.5px solid var(--border); font-family: 'DM Mono', monospace; }
+.stat-chip b { color: var(--text); font-weight: 500; }

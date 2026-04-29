@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Planner</title>
+</head>
+<body>
+<div class="app">
+  <div id="toast"></div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">My Planner<span>.</span></div>
+      <div class="save-indicator" id="save-indicator">—</div>
+    </div>
+    <div class="header-right">
+      <div class="storage-bar" id="storage-bar" style="margin-bottom:0;padding:5px 10px">
+        <div class="storage-dot ok" id="storage-dot"></div>
+        <span id="storage-status">connecting...</span>
+      </div>
+      <button class="btn btn-ghost" id="theme-btn" title="Toggle light/dark mode">☀︎</button>
+      <button class="btn btn-ghost" id="export-btn">export JSON</button>
+      <label class="btn btn-ghost" style="cursor:pointer">
+        import JSON
+        <input type="file" id="import-input" accept=".json" style="display:none">
+      </label>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" id="nav-kanban">board</button>
+    <button class="nav-btn" id="nav-backlog">backlog</button>
+    <button class="nav-btn" id="nav-timeline">timeline</button>
+    <button class="nav-btn" id="nav-statistics">stats</button>
+  </div>
+
+  <!-- KANBAN -->
+  <div id="tab-kanban">
+    <div class="top-bar">
+      <span class="sprint-lbl" id="board-sprint-lbl">—</span>
+      <button class="btn-sm" id="group-btn">group by epic</button>
+      <button class="btn-sm" data-action="add-ticket">+ ticket</button>
+      <button class="btn-sm" data-action="add-epic">+ epic</button>
+    </div>
+    <div class="board-headers">
+      <div class="col-hdr todo">To do</div>
+      <div class="col-hdr inprog">In progress</div>
+      <div class="col-hdr done">Done</div>
+      <div class="col-hdr canceled">Canceled</div>
+    </div>
+    <div class="board-body" id="board-body"></div>
+  </div>
+
+  <!-- BACKLOG -->
+  <div id="tab-backlog" class="hidden">
+    <div class="backlog-layout">
+      <div>
+        <input class="sprint-search-inp" id="bl-search" placeholder="search sprint...">
+        <div class="sprint-list" id="sprint-list"></div>
+      </div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <span style="font-size:13px;font-weight:600;color:var(--text);font-family:'DM Mono',monospace" id="bl-title">—</span>
+          <button class="btn-sm" data-action="add-ticket">+ ticket</button>
+        </div>
+        <div id="bl-stats" style="margin-bottom:8px"></div>
+        <div id="bl-tickets"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div id="tab-timeline" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div style="display:flex;gap:16px;align-items:center">
+        <span style="font-size:13px;font-weight:600;color:var(--text)">Timeline</span>
+        <span style="font-size:10px;color:var(--text3)">
+          <span style="display:inline-block;width:10px;height:3px;background:var(--green);border-radius:2px;vertical-align:middle;margin-right:3px"></span>SP done
+          <span style="display:inline-block;width:10px;height:3px;background:var(--blue);border-radius:2px;vertical-align:middle;margin-left:8px;margin-right:3px"></span>Weeks elapsed
+        </span>
+      </div>
+      <button class="btn-sm" data-action="add-epic">+ epic</button>
+    </div>
+    <div class="tl-wrap"><table class="tl-table" id="tl-table"></table></div>
+    <div class="tl-legend" id="tl-legend"></div>
+  </div>
+
+  <!-- STATISTICS -->
+  <div id="tab-statistics" class="hidden"></div>
+</div>
+
+<!-- TICKET MODAL -->
+<div class="modal-bg" id="ticket-modal">
+  <div class="modal">
+    <h3 id="t-modal-title">New ticket</h3>
+    <div class="form-row"><label>Title</label><input type="text" id="t-title" placeholder="What needs to be done?"></div>
+    <div class="form-row"><label>Description</label><textarea id="t-desc" placeholder="Optional..."></textarea></div>
+    <div class="form-row"><label>Story points</label><input type="number" id="t-sp" min="0" max="99" step="0.5" value="1" style="width:70px"></div>
+    <div class="form-row" id="t-status-row">
+      <label>Status</label>
+      <select id="t-status">
+        <option value="todo">To do</option>
+        <option value="inprog">In progress</option>
+        <option value="done">Done</option>
+        <option value="canceled">Canceled</option>
+      </select>
+    </div>
+    <div class="form-row" id="t-sprint-row">
+      <label>Sprint</label>
+      <div class="search-select">
+        <input type="text" id="t-sprint-inp" placeholder="Search sprint..." autocomplete="off">
+        <input type="hidden" id="t-sprint-val">
+        <div class="search-dropdown" id="sprint-dd"></div>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>Epic</label>
+      <div class="search-select">
+        <input type="text" id="t-epic-inp" placeholder="Search epic..." autocomplete="off">
+        <input type="hidden" id="t-epic-val">
+        <div class="search-dropdown" id="epic-dd"></div>
+      </div>
+    </div>
+    <div class="recur-row">
+      <div class="toggle-wrap" id="recur-toggle">
+        <div class="toggle-track" id="recur-track"><div class="toggle-thumb"></div></div>
+        <span style="font-size:12px;font-weight:500;color:var(--text2)">Recurring</span>
+      </div>
+    </div>
+    <div id="recur-opts" class="hidden">
+      <div class="form-row">
+        <label>Interval</label>
+        <select id="t-recur-iv">
+          <option value="1">Every week</option>
+          <option value="2">Every 2 weeks</option>
+          <option value="4">Every 4 weeks (monthly)</option>
+          <option value="13">Every 13 weeks (quarterly)</option>
+          <option value="52">Every year</option>
+          <option value="custom">Custom (every X weeks)</option>
+        </select>
+      </div>
+      <div class="form-row hidden" id="custom-row">
+        <label>Weeks</label>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:12px;color:var(--text3)">Every</span>
+          <input type="number" id="t-recur-x" min="1" max="104" value="3" style="width:65px">
+          <span style="font-size:12px;color:var(--text3)">weeks</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>First sprint</label>
+        <div class="search-select">
+          <input type="text" id="t-rs-inp" placeholder="Search sprint..." autocomplete="off">
+          <input type="hidden" id="t-rs-val">
+          <div class="search-dropdown" id="rs-dd"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Last sprint <span style="color:var(--text3);font-weight:400;text-transform:none">(optional)</span></label>
+        <div class="search-select">
+          <input type="text" id="t-re-inp" placeholder="No end" autocomplete="off">
+          <input type="hidden" id="t-re-val">
+          <div class="search-dropdown" id="re-dd"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="del-t-btn">delete</button>
+      <div class="modal-right">
+        <button class="btn btn-cancel" id="cancel-ticket-btn">cancel</button>
+        <button class="btn btn-primary" id="save-ticket-btn">save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EPIC MODAL -->
+<div class="modal-bg" id="epic-modal">
+  <div class="modal">
+    <h3 id="e-modal-title">New epic</h3>
+    <div class="form-row"><label>Name</label><input type="text" id="e-name" placeholder="Epic name"></div>
+    <div class="two-col">
+      <div class="form-row"><label>Start week</label><input type="number" id="e-start" min="1" max="52"></div>
+      <div class="form-row"><label>Start year</label><input type="number" id="e-start-year" min="2020" max="2040"></div>
+    </div>
+    <div class="week-hint" id="e-start-hint" style="margin-top:-6px;margin-bottom:8px"></div>
+    <div class="two-col">
+      <div class="form-row"><label>End week</label><input type="number" id="e-end" min="1" max="52"></div>
+      <div class="form-row"><label>End year</label><input type="number" id="e-end-year" min="2020" max="2040"></div>
+    </div>
+    <div class="week-hint" id="e-end-hint" style="margin-top:-6px;margin-bottom:8px"></div>
+    <div class="form-row"><label>Color</label><div class="color-swatches" id="color-swatches"></div></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="del-e-btn">delete</button>
+      <div class="modal-right">
+        <button class="btn btn-cancel" id="cancel-epic-btn">cancel</button>
+        <button class="btn btn-primary" id="save-epic-btn">save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
